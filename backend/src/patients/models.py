@@ -15,5 +15,5 @@ class Patient(Base):
     room_number: Mapped[str] = mapped_column(String(50))
     bed_number: Mapped[str] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(Enum("active", "archive", "discharged"))
-    created_at: Mapped[DateTime] = mapped_column(datetime)
-    updated_at: Mapped[DateTime] = mapped_column(datetime)
+    created_at: Mapped[datetime] = mapped_column(DateTime)
+    updated_at: Mapped[datetime] = mapped_column(DateTime)

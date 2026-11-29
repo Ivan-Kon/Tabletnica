@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from backend.src.hash import hash_password, verify_password, pwd_context
+from backend.src.hash import hash_password, verify_password
 from backend.src.users.models import User
 
 
@@ -18,7 +18,7 @@ async def login_user(session: AsyncSession, username, password) -> User | None:
     if user is None:
         # опционально: "fake verify" против timing-атак,
         # чтобы время ответа не отличалось
-        await verify_password(password, pwd_context.hash("dummy"))
+        await verify_password(password, await hash_password("dummy"))
         return None
 
     # 3. Сверяем пароль через verify (constant-time, соль достаётся из хеша)
@@ -56,26 +56,3 @@ async def register_user(session: AsyncSession,user) -> User | None:
     await session.refresh(new_user)
 
     return new_user
-
-
-async def get_user_by_session_id(
-    session: AsyncSession,
-    session_id: str
-    ) -> User | None:
-
-    user = await session.execute(select(User).where(User.session_id == session_id))
-    return user.scalar().first()
-
-async def add_session_id_to_user(
-    session: AsyncSession,
-    user_id: str,
-    session_id: str
-):
-    user = await session.get(User, user_id)
-    if user:
-        user.session_id = session_id
-        user.updated_at = datetime.now()
-        await session.commit()
-        await session.refresh(user)
-        return user
-    return None
