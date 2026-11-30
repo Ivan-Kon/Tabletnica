@@ -1,10 +1,10 @@
 import { store } from "../mocks/store.js";
-import { useMocks } from "./api.js";
+import { useMocks, api } from "./api.js";
 import { futureApi } from "./futureApi.js";
 export const eventsService = {
   async getEvents(patientId) {
     if (!useMocks)
-      return futureApi(
+      return api(
         `/events${patientId ? `?patient_id=${Number(patientId)}` : ""}`,
       );
     return structuredClone(

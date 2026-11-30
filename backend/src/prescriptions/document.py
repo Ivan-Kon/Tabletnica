@@ -21,7 +21,7 @@ class PrescriptionItemPlan(Base):
     __tablename__ = "prescription_item_plans"
     item_id: Mapped[int] = mapped_column(ForeignKey("prescriptions_items.id", ondelete="CASCADE"), primary_key=True)
     schedule: Mapped[dict] = mapped_column(JSON)
-    comment: Mapped[str] = mapped_column(Text, default="")
+    comment: Mapped[str] = mapped_column(Text, default=" ")
 
 class ScheduleInput(BaseModel):
     schedule_type: Literal["SPECIFIC_TIME", "INTERVAL"]
@@ -59,7 +59,7 @@ class ItemInput(BaseModel):
     dosage_form: str = Field(default="таблетка", min_length=1, max_length=45)
     start_date: date
     end_date: date | None = None
-    comment: str = Field(default="", max_length=2000)
+    comment: str = Field(default=" ", max_length=2000)
     schedule: ScheduleInput
 
     @field_validator("end_date", mode="before")
@@ -104,6 +104,8 @@ def document_dto(document):
 
 async def create_document(session, data, user):
     patient = await session.get(Patient, data.patient_id)
+    print(patient.status)
+    print(patient.status == "active")
     if patient is None:
         raise HTTPException(404, "Пациент не найден")
     if patient.status != "active":
@@ -111,7 +113,7 @@ async def create_document(session, data, user):
     now = datetime.now(UTC).replace(tzinfo=None)
     document = Prescription(patient_id=data.patient_id, entered_by=user.id,
         source_type="paper", source_document_number=None, prescribed_by=data.prescribed_by,
-        status="new", created_at=now, updated_at=now)
+        status="new", created_at=now, updated_at=now, comment=" ")
     try:
         session.add(document)
         await session.flush()

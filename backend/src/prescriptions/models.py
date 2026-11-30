@@ -15,6 +15,7 @@ class Prescription(Base):
     source_type: Mapped[str] = mapped_column(Enum('paper', 'papper', 'import', 'manual'))
     source_document_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     prescribed_by: Mapped[str] = mapped_column(String(100))
+    comment: Mapped[str] = mapped_column(String(255), nullable=True, default="")
     status: Mapped[str] = mapped_column(Enum('new', 'pending_setup', 'configured', 'active', 'paused', 'completed'))
     created_at: Mapped[datetime] = mapped_column(DateTime)
     updated_at: Mapped[datetime] = mapped_column(DateTime)

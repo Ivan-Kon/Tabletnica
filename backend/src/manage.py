@@ -9,17 +9,36 @@ from backend.src.users.schemas import UserSchema
 async def run(args):
     try:
         if args.command == "init-local":
-            if engine.dialect.name != "sqlite":
-                raise SystemExit("init-local only supports SQLite; use reviewed migrations for MySQL")
+            dialect = engine.dialect.name
+
+            # Разрешаем SQLite, MySQL и MariaDB
+            if dialect not in ("sqlite", "mysql", "mariadb"):
+                raise SystemExit(
+                    f"init-local поддерживает только SQLite или MySQL/MariaDB. "
+                    f"Текущий диалект: {dialect}"
+                )
+
             await init_db()
-            print("Missing local tables created; existing data retained.")
+
+            if dialect == "sqlite":
+                print("Missing local tables created; existing data retained.")
+            else:
+                print(f"Missing tables in {dialect.upper()} database created; existing data retained.")
         else:
             password = getpass("New admin password: ")
             if len(password) < 12 or password != getpass("Repeat password: "):
                 raise SystemExit("Passwords must match and contain at least 12 characters")
             async with async_session() as session:
-                user = await register_user(session, UserSchema(username=args.username,
-                    password=password, role="admin", full_name=args.full_name, active=True))
+                user = await register_user(
+                    session,
+                    UserSchema(
+                        username=args.username,
+                        password=password,
+                        role="admin",
+                        full_name=args.full_name,
+                        active=True
+                    )
+                )
                 if not user:
                     raise SystemExit("Username already exists")
                 print("Administrator created.")

@@ -22,7 +22,7 @@ export default function PillboxPage() {
     <>
       <PageTitle
         back="/pillboxes"
-        title={box.device_id}
+        title={box.id}
         description={`S/N: ${box.serial_number} · ${box.model}`}
         action={<Badge status={box.status} />}
       />
@@ -74,7 +74,7 @@ export default function PillboxPage() {
             </p>
           </div>
           <span className="count">
-            {box.cells.filter((c) => c.status !== "EMPTY").length} из 9
+            {box.cells?.filter((c) => c.status !== "EMPTY").length} из 9
           </span>
         </div>
         <CellGrid box={box} />

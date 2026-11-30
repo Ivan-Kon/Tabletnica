@@ -9,7 +9,7 @@ router = APIRouter(
     tags=["alerts"],
 )
 
-@router.get("/get_all")
+@router.get("/")
 async def get_all(session: SessionDep) -> list[AlertOutSchema]:
     alerts = await get_alerts(session)
     return alerts

@@ -21,7 +21,7 @@ export default function RegistrationPage({ kind }) {
           device_id: "",
           serial_number: "",
           model: "БП · 9 ячеек",
-          status: "AVAILABLE",
+          status: "available",
           token: "",
           online: false,
         },

@@ -5,7 +5,7 @@ import { nextOccurrence } from "../../services/schedule.js";
 export default function CellGrid({ box, readOnly = false }) {
   return (
     <div className="cell-grid">
-      {box.cells.map((cell) => {
+      {box.cells?.map((cell) => {
         const next = cell.item && nextOccurrence(cell.item, cell.item.schedule);
         const content = (
           <>
