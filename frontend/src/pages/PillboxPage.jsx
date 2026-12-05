@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import { Check, Wifi, WifiOff } from "lucide-react";
+import { Check, DivideSquare, Wifi, WifiOff } from "lucide-react";
 import {
   PageTitle,
   Card,
@@ -13,11 +13,16 @@ import { pillboxesService } from "../services/pillboxesService.js";
 import { formatDate } from "../services/schedule.js";
 export default function PillboxPage() {
   const { id } = useParams();
-  const { data: box, error } = useLoad(
+  const { data: box, error: boxError } = useLoad(
     () => pillboxesService.getPillbox(id),
     [id],
   );
-  if (!box) return <LoadState data={box} error={error} />;
+  const { data: cells = [], loading: cellsLoading, error: cellsError } = useLoad(
+    () => pillboxesService.getCells(id), 
+    [id]
+  );
+  if (!box) return <LoadState data={box} error={boxError} />;
+  console.log(box);
   return (
     <>
       <PageTitle
@@ -74,10 +79,10 @@ export default function PillboxPage() {
             </p>
           </div>
           <span className="count">
-            {box.cells?.filter((c) => c.status !== "EMPTY").length} из 9
+            {(box.cells || []).filter((c) => c.status !== "EMPTY").length} из 9
           </span>
         </div>
-        <CellGrid box={box} />
+        <CellGrid box={{...box, cells}} />
         <div className="cell-legend">
           <span>
             <i className="legend-dot green" />

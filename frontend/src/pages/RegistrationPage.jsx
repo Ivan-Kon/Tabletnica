@@ -18,12 +18,11 @@ export default function RegistrationPage({ kind }) {
     patient
       ? { full_name: "", room_number: "", bed_number: "", status: "active" }
       : {
-          device_id: "",
+          name: "",
           serial_number: "",
           model: "БП · 9 ячеек",
           status: "available",
-          token: "",
-          online: false,
+          device_token_hash: "",
         },
   );
   const [busy, setBusy] = useState(false);
@@ -60,7 +59,7 @@ export default function RegistrationPage({ kind }) {
         ["bed_number", "Номер койки", 20],
       ]
     : [
-        ["device_id", "Название таблетницы", 50],
+        ["name", "Название таблетницы", 50],
         ["serial_number", "Серийный номер", 50],
         ["model", "Модель", 50],
       ];
@@ -108,10 +107,10 @@ export default function RegistrationPage({ kind }) {
                     </>
                   ) : (
                     <>
-                      <option value="AVAILABLE">Свободна</option>
-                      <option value="OFFLINE">Нет связи</option>
-                      <option value="MAINTENANCE">Обслуживание</option>
-                      <option value="ERROR">Ошибка</option>
+                      <option value="available">Свободна</option>
+                      <option value="offline">Нет связи</option>
+                      <option value="maintenance">Обслуживание</option>
+                      <option value="error">Ошибка</option>
                     </>
                   )}
                 </select>
@@ -127,8 +126,8 @@ export default function RegistrationPage({ kind }) {
                     required
                     minLength={16}
                     maxLength={256}
-                    value={form.token}
-                    onChange={(e) => update("token", e.target.value)}
+                    value={form.device_token_hash}
+                    onChange={(e) => update("device_token_hash", e.target.value)}
                     aria-describedby="token-help"
                   />
                 </label>
@@ -144,21 +143,21 @@ export default function RegistrationPage({ kind }) {
                   onClick={() => {
                     const bytes = crypto.getRandomValues(new Uint8Array(24));
                     update(
-                      "token",
+                      "device_token_hash",
                       Array.from(bytes, (byte) =>
                         byte.toString(16).padStart(2, "0"),
                       ).join(""),
                     );
                   }}
                 >
-                  {form.token ? "Заменить токен" : "Сгенерировать токен"}
+                  {form.device_token_hash ? "Заменить токен" : "Сгенерировать токен"}
                 </Button>
                 {useMocks && (
                   <label className="checkbox registration-connection">
                     <input
                       type="checkbox"
-                      checked={form.online && form.status !== "OFFLINE"}
-                      disabled={form.status === "OFFLINE"}
+                      checked={form.status !== "offline"}
+                      disabled={form.status === "offline"}
                       onChange={(e) => update("online", e.target.checked)}
                     />
                     Имитировать подключение устройства для демонстрации

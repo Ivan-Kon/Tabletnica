@@ -1,8 +1,8 @@
   import { store, nextId } from "../mocks/store.js";
   import { getItems } from "./prescriptionsService.js";
   import { useMocks, api } from "./api.js";
-  import { futureApi } from "./futureApi.js";
   import { pillboxFields } from "./registration.js";
+  import { DivideSquare } from "lucide-react";
   function refreshItemStatus(db, itemId) {
     const item = db.prescriptionItems.find((i) => i.id === itemId);
     if (!item || ["paused", "completed"].includes(item.status)) return;
@@ -219,7 +219,7 @@
 
         return api("/pillboxes", {
           method: "POST",
-          body: JSON.stringify({ ...fields, token: input.token }),
+          body: JSON.stringify({ ...fields, device_token_hash: input.device_token_hash }),
         });
       }
       if (
@@ -234,7 +234,7 @@
         );
       if (
         store.pillboxes.some(
-          (box) => box.device_id.toLowerCase() === fields.device_id.toLowerCase(),
+          (box) => box.name.toLowerCase() === fields.name.toLowerCase(),
         )
       )
         throw new Error("Название таблетницы уже используется.");
@@ -266,7 +266,7 @@
     },
     async clearCell(boxId, cellNumber, userId) {
       if (!useMocks)
-        return futureApi(
+        return api(
           `/pillboxes/${Number(boxId)}/cells/${Number(cellNumber)}`,
           { method: "DELETE" },
         );
@@ -280,17 +280,17 @@
       );
     },
     async getPillbox(id) {
-      if (!useMocks) return api(`/pillboxes/${Number(id)}`);
+      if (!useMocks) return api(`/pillboxes/${Number(id)}`).catch(() => []);
       const box = (await this.getAll()).find((b) => b.id === Number(id));
       if (!box) throw new Error("Таблетница не найдена.");
       const items = getItems();
+      const cellsData = await api(`/cells/${Number(id)}`);
       const cells = Array.from({ length: 9 }, (_, i) => {
-        const config = store.configurations.find(
-          (c) => c.pillbox_id === box.id && c.cell_number === i + 1,
-        );
+        const currentCellNumber = i + 1;
+        const config = cellsData.find((c) => c.cell_number === currentCellNumber)
         return {
-          cell_number: i + 1,
-          status: "EMPTY",
+          cell_number: currentCellNumber,
+          status: config?.status || "EMPTY",
           ...config,
           item: config
             ? items.find((item) => item.id === config.prescription_item_id)
@@ -308,7 +308,7 @@
     },
     async assignPillbox(boxId, patientId, userId) {
       if (!useMocks)
-        return futureApi(`/pillboxes/${Number(boxId)}/assignment`, {
+        return api(`/pillboxes/${Number(boxId)}/assignment`, {
           method: "POST",
           body: JSON.stringify({ patient_id: Number(patientId) }),
         });
@@ -317,7 +317,7 @@
     async configureCell(...args) {
       if (!useMocks) {
         const [boxId, cellNumber, itemId, loadedAt, comment] = args;
-        return futureApi(
+        return api(
           `/pillboxes/${Number(boxId)}/cells/${Number(cellNumber)}`,
           {
             method: "PUT",
@@ -333,10 +333,18 @@
     },
     async confirmFilling(boxId, userId) {
       if (!useMocks)
-        return futureApi(`/pillboxes/${Number(boxId)}/filling`, {
+        return api(`/pillboxes/${Number(boxId)}/filling`, {
           method: "POST",
           body: "{}",
         });
       return confirmFilling(store, boxId, userId);
     },
-  };
+  
+
+    async getCells(pillboxId) {
+      if (!useMocks) return api(`/cells/${Number(pillboxId)}`).catch(() => []);
+      return structuredClone(
+        store.configurations.filter((c) => c.pillbox_id === Number(pillboxId))
+      )
+    }
+  };  

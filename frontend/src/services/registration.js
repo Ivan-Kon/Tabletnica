@@ -19,14 +19,14 @@ export function patientFields(input) {
 
 export function pillboxFields(input) {
   const fields = {
-    device_id: requiredText(input.device_id, "Название", 50),
+    name: requiredText(input.name, "Название", 50),
     serial_number: requiredText(input.serial_number, "Серийный номер", 50),
     model: requiredText(input.model, "Модель", 50),
     status: input.status,
   };
-  if (!["AVAILABLE", "OFFLINE", "MAINTENANCE", "ERROR"].includes(fields.status))
+  if (!["available", "offline", "maintenance", "error"].includes(fields.status))
     throw new Error("Новое устройство не может быть переданным или активным.");
-  if (typeof input.token !== "string" || !/^\S{16,256}$/.test(input.token))
+  if (typeof input.device_token_hash !== "string" || !/^\S{16,256}$/.test(input.device_token_hash))
     throw new Error(
       "Токен должен содержать от 16 до 256 символов без пробелов.",
     );

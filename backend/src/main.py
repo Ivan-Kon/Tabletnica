@@ -15,6 +15,7 @@ from backend.src.pillboxes.routers import router as pillboxes_router
 from backend.src.pillboxes.routers import api_router as api_pillboxes_router
 from backend.src.alerts.routers import router as alerts_router
 from backend.src.events.routers import router as event_router
+from backend.src.cells.routers import router as cells_router
 
 from backend.src.prescriptions.document import router as document_router
 
@@ -24,7 +25,7 @@ app.include_router(user_router)
 app.include_router(document_router)
 for router in (patient_router, schedule_router, schedule_times_router,
                prescriptions_router, pillboxes_router, api_pillboxes_router,
-               alerts_router, event_router):
+               alerts_router, event_router, cells_router):
     app.include_router(router, dependencies=[Depends(current_user)])
 app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS,
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])

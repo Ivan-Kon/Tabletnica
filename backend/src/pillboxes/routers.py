@@ -2,8 +2,8 @@ from sys import prefix
 
 from fastapi import APIRouter, HTTPException
 from backend.src.dependencies import SessionDep
-from backend.src.pillboxes.crud import get_pillboxes, get_pillbox
-from backend.src.pillboxes.schemas import PillboxesOutSchema
+from backend.src.pillboxes.crud import get_pillboxes, get_pillbox, add_pillbox
+from backend.src.pillboxes.schemas import PillboxesOutSchema, PillboxInSchema
 from backend.src.pillboxes.connection import discover_esp_devices
 
 router = APIRouter(prefix="/pillboxes", tags=["pillboxes"])
@@ -24,3 +24,8 @@ async def get_one(pillbox_id: int, session: SessionDep):
     if box is None:
         raise HTTPException(404, "Pillbox not found")
     return box
+
+@router.post("", response_model=PillboxesOutSchema)
+async def add(session: SessionDep, pillbox: PillboxInSchema):
+    pillbox = await add_pillbox(session, pillbox)
+    return pillbox
