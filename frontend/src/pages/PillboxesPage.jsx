@@ -27,6 +27,7 @@ export default function PillboxesPage() {
         }
         description="Устройства отделения и их состояние."
       />
+      <Link className="button secondary" to="/pillboxes/discover">Найти таблетницы в сети</Link>
       <div className="toolbar">
         <select
           aria-label="Статус таблетницы"

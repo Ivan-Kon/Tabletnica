@@ -1,3 +1,4 @@
+import { cellBinding } from "./cellBinding.js";
 import { store, nextId } from "../mocks/store.js";
 import { getItems } from "./prescriptionsService.js";
 import { useMocks } from "./api.js";
@@ -311,6 +312,8 @@ export const pillboxesService = {
     return assignPillbox(store, boxId, patientId, userId);
   },
   async configureCell(...args) {
+    const binding = cellBinding(...args);
+    args = [binding.boxId, binding.cellNumber, binding.prescription_item_id, binding.loaded_at, binding.comment, args[5]];
     if (!useMocks) {
       const [boxId, cellNumber, itemId, loadedAt, comment] = args;
       return futureApi(

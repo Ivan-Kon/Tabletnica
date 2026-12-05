@@ -20,6 +20,7 @@ import CellConfigurationPage from "../pages/CellConfigurationPage.jsx";
 import FillingConfirmationPage from "../pages/FillingConfirmationPage.jsx";
 import HistoryPage from "../pages/HistoryPage.jsx";
 import AlertsPage from "../pages/AlertsPage.jsx";
+import PillboxDiscoveryPage from "../pages/PillboxDiscoveryPage.jsx";
 import RegistrationPage from "../pages/RegistrationPage.jsx";
 import { authService } from "../services/authService.js";
 import { PageTitle, Card, Button, ErrorMessage } from "../components/common/UI.jsx";
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="patients/:id/history" element={<HistoryPage />} />
           <Route path="prescriptions" element={<PrescriptionsPage />} />
           <Route path="pillboxes" element={<PillboxesPage />} />
+          <Route path="pillboxes/discover" element={<PillboxDiscoveryPage />} />
           <Route
             path="pillboxes/new"
             element={<RegistrationPage key="pillbox" kind="pillbox" />}

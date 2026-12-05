@@ -15,6 +15,7 @@ import {
   useLoad,
   LoadState,
 } from "../components/common/UI.jsx";
+import { useMocks } from "../services/api.js";
 import { pillboxesService } from "../services/pillboxesService.js";
 import { prescriptionsService } from "../services/prescriptionsService.js";
 import { localDateTime, scheduleLabel } from "../services/schedule.js";
@@ -44,7 +45,9 @@ export default function CellConfigurationPage() {
 function CellForm({ data, cell, user }) {
   const { box, items } = data;
   const navigate = useNavigate();
-  const existing = box.cells.find((c) => c.cell_number === Number(cell));
+  const [targetCell, setTargetCell] = useState(Number(cell));
+  const [replaceConfirmed, setReplaceConfirmed] = useState(false);
+  const existing = box.cells.find((c) => c.cell_number === targetCell) || { status: "EMPTY" };
   const [selected, setSelected] = useState(existing.prescription_item_id || "");
   const [loaded, setLoaded] = useState(localDateTime());
   const [comment, setComment] = useState(existing.comment || "");
@@ -52,14 +55,16 @@ function CellForm({ data, cell, user }) {
   const [error, setError] = useState(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const item = items.find((i) => i.id === Number(selected));
+  const replacing = existing.prescription_item_id && existing.prescription_item_id !== Number(selected);
   async function save(e) {
     e.preventDefault();
+    if (busy || (replacing && !replaceConfirmed)) return;
     setBusy(true);
     setError(null);
     try {
       await pillboxesService.configureCell(
         box.id,
-        Number(cell),
+        targetCell,
         selected,
         `${loaded}:00+03:00`,
         comment,
@@ -80,7 +85,7 @@ function CellForm({ data, cell, user }) {
     setBusy(true);
     setError(null);
     try {
-      await pillboxesService.clearCell(box.id, Number(cell), user.id);
+      await pillboxesService.clearCell(box.id, targetCell, user.id);
       navigate(`/pillboxes/${box.id}`, {
         state: {
           notice:
@@ -97,9 +102,21 @@ function CellForm({ data, cell, user }) {
     <>
       <PageTitle
         back={`/pillboxes/${box.id}`}
-        title={`Настройка ячейки №${cell}`}
+        title={`Настройка ячейки №${targetCell}`}
         description={`${box.device_id} · ${box.patient.full_name}`}
       />
+      {useMocks && <p className="notice">Деморежим: привязка сохраняется до обновления страницы.</p>}
+      <Card>
+        <label>Ячейка для препарата
+          <select value={targetCell} disabled={busy} onChange={(e) => { setTargetCell(Number(e.target.value)); setReplaceConfirmed(false); setConfirmClear(false); }}>
+            {Array.from({ length: 9 }, (_, i) => {
+              const current = box.cells.find((c) => c.cell_number === i + 1);
+              return <option key={i + 1} value={i + 1}>Ячейка №{i + 1} — {current?.item?.drug_name || (current?.prescription_item_id ? "Занята" : "Пустая")}</option>;
+            })}
+          </select>
+        </label>
+        {replacing && <label className="checkbox"><input type="checkbox" checked={replaceConfirmed} disabled={busy} onChange={(e) => setReplaceConfirmed(e.target.checked)} />Заменить текущий препарат в ячейке №{targetCell}</label>}
+      </Card>
       {!box.online && (
         <ErrorMessage error="Нет связи с устройством. Изменения недоступны до восстановления соединения." />
       )}
@@ -153,7 +170,7 @@ function CellForm({ data, cell, user }) {
                   required
                   disabled={busy}
                   value={selected}
-                  onChange={(e) => setSelected(e.target.value)}
+                  onChange={(e) => { setSelected(e.target.value); setReplaceConfirmed(false); }}
                 >
                   <option value="">Выберите назначение</option>
                   {items.map((i) => (
@@ -208,7 +225,7 @@ function CellForm({ data, cell, user }) {
               <div className="preview-pill">
                 <Pill size={40} />
               </div>
-              <h2>Ячейка №{cell}</h2>
+              <h2>Ячейка №{targetCell}</h2>
               <h3>{item?.drug_name || "Выберите назначение"}</h3>
               {item && (
                 <>
@@ -235,7 +252,7 @@ function CellForm({ data, cell, user }) {
             <Button
               type="submit"
               loading={busy}
-              disabled={!item || !box.online}
+              disabled={!item || !box.online || (replacing && !replaceConfirmed)}
             >
               Сохранить ячейку
             </Button>

@@ -94,6 +94,7 @@ export default function PillboxPage() {
         </div>
         {box.assignment && (
           <div className="form-actions">
+            <Link className="button secondary" to={`/pillboxes/${id}/cells/1`}>Привязать препарат к ячейке</Link>
             <Link className="button" to={`/pillboxes/${id}/filling`}>
               <Check size={17} />
               Проверить заполнение
